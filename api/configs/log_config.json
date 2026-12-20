@@ -1,5 +1,5 @@
 {
-  "log_dir": "logs",
+  "log_dir_path": "/var/log/hoanglinhpluscf",
   "log_level": "DEBUG",
   "max_files": 5
 }

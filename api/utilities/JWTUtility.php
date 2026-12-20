@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/ConfigUtility.php';
+require_once __DIR__ . '/EnvironmentUtil.php';
 
 require_once __DIR__.'/../dtos/JwtUser.php';
 
@@ -10,20 +10,23 @@ class JWTUtility
     private string $secret;
     private const ALGORITHM = 'HS256';
     private const TYPE = 'JWT';
-    private static $jwtUtility;
+    private static $instance;
 
-    public function __construct(string $secret)
+    public function __construct()
     {
-        $this->secret = $secret;
+        $jwtSecret = EnvironmentUtil::get('JWT_SECRET');
+        if (!is_string($jwtSecret) || trim($jwtSecret) === '') {
+            throw new RuntimeException("JWT_SECRET must be set in the environment.");
+        }
+        $this->secret = $jwtSecret;
+
     }
 
-
-    public static function get_instance(): JWTUtility{
-        if (JWTUtility::$jwtUtility  === null) {
-            $secret = ConfigUtility::get('JWT_SECRET') ?: 'default_secret_key';
-            JWTUtility::$jwtUtility = new JWTUtility($secret);
+    public static function getInstance(): JWTUtility{
+        if (self::$instance  === null) {
+            self::$instance = new JWTUtility();
         }
-        return JWTUtility::$jwtUtility;   
+        return self::$instance;
     }
 
     /**

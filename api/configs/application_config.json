@@ -2,7 +2,8 @@
   "defaultPageStart": 1,
   "defaultPageSize": 3,
   "searchPageSize": 5,
-  "JWT_SECRET": "default_secret_key",
+  "logConfigPath": "/var/www/html/api/configs/log_config.json",
+  "fileStoragePath": "/var/var/lib/hoanglinhpluscf",
   "ACCESS_TOKEN_EXPIRY": 900,
   "REFRESH_TOKEN_EXPIRY": 604800
 }

@@ -1,6 +1,5 @@
 <?php
 header('Content-Type: application/json');
-
 require_once __DIR__ . '/services/FileService.php';
 require_once __DIR__ . '/utilities/Logger.php';
 require_once __DIR__ . '/utilities/HttpUtility.php';

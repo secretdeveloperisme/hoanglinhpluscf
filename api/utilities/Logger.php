@@ -1,8 +1,10 @@
 <?php
 
+require_once __DIR__ . '/../application/config/LogConfig.php';
+require_once __DIR__ . '/ConfigUtility.php';
 class Logger
 {
-    private static string $logFilePath = __DIR__ . '/../configs/log_config.json';
+    private static ConfigUtility $configUtility;
     private static ?Logger $instance = null;
 
     private const LEVELS = ["DEBUG" => 0, "INFO" => 1, "WARNING" => 2, "ERROR" => 3];
@@ -13,11 +15,17 @@ class Logger
 
     private function __construct()
     {
-        $config = json_decode(file_get_contents(Logger::$logFilePath), true);
+        self::$configUtility = ConfigUtility::getInstance();
+        $configPath = self::$configUtility->get()->logConfigPath;
+        $configJson = file_get_contents($configPath);
+        if ($configJson === false) {
+            throw new RuntimeException("Unable to read log config file: " . $configPath);
+        }
+        $config = LogConfig::fromJson($configJson);
 
-        $this->logDir = rtrim($config['log_dir'], '/');
-        $this->minLevel = self::LEVELS[strtoupper($config['log_level'])] ?? 1;
-        $this->maxFiles = $config['max_files'] ?? 5;
+        $this->logDir = $config->logDirPath;
+        $this->minLevel = self::LEVELS[$config->logLevel];
+        $this->maxFiles = $config->maxFiles;
         $this->logFile = $this->logDir . '/app.log';
 
         if (!file_exists($this->logDir)) {

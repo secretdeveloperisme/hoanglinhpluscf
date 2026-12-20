@@ -1,27 +1,55 @@
 <?php
 
+require_once __DIR__ . '/EnvironmentUtil.php';
+require_once __DIR__ . '/../application/config/ApplicationConfig.php';
+
 class ConfigUtility
 {
-    private static $config = null;
-    private static $configPath = __DIR__ . '/../configs/application_config.json';
+    private string $configPath = __DIR__ . '/../configs/application_config.json';
 
-    private static function loadConfig()
+    private ?ApplicationConfig $config = null;
+
+    private function __construct()
     {
-        if (self::$config === null) {
-            if (!file_exists(self::$configPath)) {
-                throw new Exception("Config file not found: " . self::$configPath);
+        $configPath = EnvironmentUtil::get('APP_CONFIG_PATH', $this->configPath);
+        $this->configPath = $configPath;
+    }
+
+    public static function getInstance(): ConfigUtility
+    {
+        static $instance = null;
+        if ($instance === null) {
+            $instance = new ConfigUtility();
+        }
+        $instance->loadConfig();
+        return $instance;
+    }
+
+    private function loadConfig(): void
+    {
+        if ($this->config === null) {
+            if (!file_exists($this->configPath)) {
+                throw new Exception("Config file not found: " . $this->configPath);
             }
-            $json = file_get_contents(self::$configPath);
-            self::$config = json_decode($json, true);
-            if (self::$config === null) {
-                throw new Exception("Invalid JSON in config file.");
+            $json = file_get_contents($this->configPath);
+            if ($json === false) {
+                throw new RuntimeException("Unable to read config file: " . $this->configPath);
             }
+            $this->config = ApplicationConfig::fromJson($json);
         }
     }
 
-    public static function get($key, $default = null)
+    public function get(): ApplicationConfig
     {
-        self::loadConfig();
-        return array_key_exists($key, self::$config) ? self::$config[$key] : $default;
+        return $this->getApplicationConfig();
+    }
+
+    private function getApplicationConfig(): ApplicationConfig
+    {
+        if ($this->config === null) {
+            throw new RuntimeException("Application config has not been loaded.");
+        }
+
+        return $this->config;
     }
 }

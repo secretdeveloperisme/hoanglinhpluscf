@@ -1,5 +1,5 @@
 <?php
-
+header('Content-Type: application/json');
 require_once __DIR__.'/utilities/HttpUtility.php';
 require_once __DIR__.'/connect_db.php';
 require_once __DIR__.'/entities/Post.php';
@@ -7,12 +7,13 @@ require_once __DIR__.'/entities/Tag.php';
 require_once __DIR__.'/utilities/ConfigUtility.php';
 require_once __DIR__.'/utilities/Logger.php';
 
+$configUtility = ConfigUtility::getInstance();
+$applicationConfig = $configUtility->get();
 $logger = Logger::getInstance();
-header('Content-Type: application/json');
-
 $connection = getMariaDBConnection();
-$searchPageSize = ConfigUtility::get("searchPageSize", 5);
 
+
+$searchPageSize = $applicationConfig->searchPageSize;
 $type = isset($_GET['type']) ? strtolower($_GET['type']) : 'post';
 $query = isset($_GET['q']) ? trim($_GET['q']) : '';
 

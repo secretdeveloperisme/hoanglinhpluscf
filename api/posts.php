@@ -1,5 +1,5 @@
 <?php
-
+header('Content-Type: application/json');
 use Api\Constants\PostStatus;
 
 require_once __DIR__.'/constants/PostStatus.php';
@@ -18,8 +18,8 @@ require_once __DIR__.'/utilities/ConfigUtility.php';
 require_once __DIR__.'/utilities/JWTUtility.php';
 
 $logger = Logger::getInstance();
-
-header('Content-Type: application/json');
+$configUtility = ConfigUtility::getInstance();
+$applicationConfig = $configUtility->get();
 
 $connection = getMariaDBConnection();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -156,8 +156,8 @@ switch ($method_action) {
             respond_to_client(200, "Post fetched successfully", new Post($post));
         } else {
             // Paging parameters
-            $default_page_start = ConfigUtility::get("defaultPageStart", 1);
-            $default_page_size = ConfigUtility::get("defaultPageSize", 10);
+            $default_page_start = $applicationConfig->defaultPageStart;
+            $default_page_size = $applicationConfig->defaultPageSize;
             $page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : $default_page_start;
             $limit = isset($_GET['limit']) ? max(1, intval($_GET['limit'])) : $default_page_size;
             $offset = ($page - 1) * $limit;

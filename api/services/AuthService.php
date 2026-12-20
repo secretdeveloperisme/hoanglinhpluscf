@@ -8,6 +8,7 @@ class AuthService
     private JWTUtility $jwtUtility;
     private int $accessTokenExpiry; // seconds
     private int $refreshTokenExpiry; // seconds
+    private static ConfigUtility $configUtility;
 
     static $authService;
 
@@ -22,9 +23,11 @@ class AuthService
 
     public function __construct()
     {
-        $this->jwtUtility = JWTUtility::get_instance();
-        $this->accessTokenExpiry = ConfigUtility::get('ACCESS_TOKEN_EXPIRY') ?: 900; // 15 minutes default
-        $this->refreshTokenExpiry = ConfigUtility::get('REFRESH_TOKEN_EXPIRY') ?: 604800; // 7 days default
+        self::$configUtility = ConfigUtility::getInstance();
+        $applicationConfig = self::$configUtility->get();
+        $this->jwtUtility = JWTUtility::getInstance();
+        $this->accessTokenExpiry = $applicationConfig->ACCESS_TOKEN_EXPIRY;
+        $this->refreshTokenExpiry = $applicationConfig->REFRESH_TOKEN_EXPIRY;
     }
 
     public function getAccessTokenExpiry(): int

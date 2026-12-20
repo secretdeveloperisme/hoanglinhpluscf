@@ -1,4 +1,5 @@
 <?php
+header("Content-Type: application/json");
 require_once __DIR__.'/connect_db.php';
 require_once __DIR__.'/entities/User.php';
 require_once __DIR__.'/utilities/HttpUtility.php';
@@ -8,12 +9,9 @@ require_once __DIR__.'/utilities/PostUtility.php';
 require_once __DIR__.'/utilities/FileUtility.php';
 require_once __DIR__.'/services/FileService.php';
 
-
-
-header("Content-Type: application/json");
-
-$method = $_SERVER['REQUEST_METHOD'];
 $connection = getMariaDBConnection();
+$configUtility = ConfigUtility::getInstance();
+$applicationConfig = $configUtility->get();
 
 $method = $_SERVER['REQUEST_METHOD'];
 $action = isset($_GET['action'])?$_GET['action']:'default';
@@ -60,8 +58,8 @@ switch ($method_action) {
                 respond_to_client(403, "Forbidden: You do not have permission to access this resource");
                 exit;
             }
-            $default_page_start = ConfigUtility::get("defaultPageStart", 1);
-            $default_page_size = ConfigUtility::get("defaultPageSize", 10);
+            $default_page_start = $applicationConfig->defaultPageStart;
+            $default_page_size = $applicationConfig->defaultPageSize;
             $page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : $default_page_start;
             $limit = isset($_GET['limit']) ? max(1, intval($_GET['limit'])) : $default_page_size;
             $offset = ($page - 1) * $limit;
