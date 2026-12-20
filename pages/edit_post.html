@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair:ital,opsz,wght@0,5..1200,300..900;1,5..1200,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/common_post.css">
   <link rel="stylesheet" href="../assets/css/posts.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css">
   <link rel="stylesheet" href="../assets/css/quill.snow.css">
@@ -27,6 +28,14 @@
 </head>
 
 <body>
+    <nav class="post-navbar">
+        <div class="full-container">
+            <div class="post-navbar-brand">
+                <img src="/assets/icons/HLP_LOGO.svg" alt="hoanglinhplus logo" width="50" height="50">
+                <a href="/">Linh's Blog</a>
+            </div>
+        </div>
+    </nav>
   <div class="app">
     <form method="post" id="createPostForm">
       <div class="sidebar overflow-auto p-2">
@@ -150,8 +159,8 @@
   </div>
   <div class="top-link">
     <div class="btn-group-wrapper p-2 bg-white w-100">
-      <button class="button btn-primary" id="btnResetPost"><i class="fas fa-soap"></i> Reset</button>
-      <button class="button btn-primary" id="btnSavePost"><i class="fas fa-save"></i> Save</button>
+      <button class="button btn-primary" id="btnResetPost"><i class="fas fa-soap"></i><span>Reset</span></button>
+      <button class="button btn-primary" id="btnSavePost"><i class="fas fa-save"></i><span>Save</span></button>
       <button class="button primary-button" onclick="window.scrollTo({top:0})">
         <i class="fa fa-arrow-up" aria-hidden="true"></i>
       </button>

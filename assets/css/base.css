@@ -63,6 +63,11 @@ li::selection, span::selection{
     background-color: var(--lighter--color--primary-alpha);
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+    transition: background-color 0s 600000s, color 0s 600000s !important;
+}
+
 .cursor-default{
     cursor: var(--cursor-default);
 }
@@ -278,6 +283,10 @@ li::selection, span::selection{
 .primary-button:hover {
   opacity: 0.8;
   transition: opacity 0.2s ease-in-out;
+}
+
+.button svg + span{
+    margin-left: 5px;
 }
 
 /* Toast style */

@@ -7,7 +7,6 @@
 /* Navigation Bar Styles */
 .post-navbar {
     background: var(--primary-color);
-    padding: 1rem 0;
     margin-bottom: 2rem;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Added a subtle shadow */
 }
@@ -16,6 +15,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.post-navbar .full-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 1rem;
 }
 
 .post-navbar-brand {

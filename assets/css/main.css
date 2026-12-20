@@ -19,7 +19,6 @@
 }
 
 .header__home-logo{
-    margin: auto;
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -119,6 +118,8 @@
 }
 
 .header__nav-list li{
+    display: flex;
+    align-items: center;
     float: left;
     border-left:1px solid var(--black-color);
     color: var(--secondary-text-color);
@@ -135,10 +136,10 @@
 }
 
 .header__nav-list a{
-    height: 100%;
     display: flex;
     align-items: center;
-    padding: 8px 16px;
+    height: 100%;
+    padding: 4px 8px;
     text-decoration: none;
     color: var(--white-color)
 }
@@ -158,6 +159,8 @@
     width: 200px;
     display: none;
     position: absolute;
+    left: 0;
+    top: 100%;
     background-color: gray;
     border: 0.1rem solid black;
     box-shadow: 5px 4px 3px black;
@@ -165,7 +168,7 @@
     transform-origin: 15% 0;
 }
 
-.dropdown-content__right{
+.dropdown .dropdown-content__right{
     left: 100%;
     top: 0;
     transform-origin: 0 0;
@@ -315,6 +318,7 @@
     margin-bottom: 2rem;
     box-shadow: 0.5rem 0.5rem 0.5rem rgb(182, 181, 181),-0.5rem -0.5rem 0.5rem rgb(182, 181, 181);
     padding: 1.6rem;
+    border-radius: 12px;
 }
 /* Section Title Effects */
 .section-title {
