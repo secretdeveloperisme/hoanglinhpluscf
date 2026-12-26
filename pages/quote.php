@@ -52,7 +52,8 @@
     <script>
         <?php
         $quoteWebsiteURL = "https://www.quotationspage.com/qotd.html";
-        $ch = curl_init();
+
+        $ch = curl_init($quoteWebsiteURL);
 
         // Set the URL to fetch data from
         curl_setopt($ch, CURLOPT_URL, $quoteWebsiteURL);
@@ -78,21 +79,19 @@
         }
 
         // Close the cURL session
-        curl_close($ch);
+        unset($ch);
 
         // Ensure UTF-8 and fix broken &
-        $html = mb_convert_encoding($response, 'HTML-ENTITIES', 'UTF-8');
-        $html = preg_replace('/&(?![a-zA-Z0-9#]+;)/', '&amp;', $html);
-        // Parse the XML response
-        // $xml = simplexml_load_string($response, "SimpleXMLElement", LIBXML_NOWARNING);
-
+        $html = preg_replace('/&(?![a-zA-Z0-9#]+;)/', '&amp;', $response);
         $doc = new DOMDocument();
         libxml_use_internal_errors(true);
 
         $doc->loadHTML($html);
         $xpath = new DOMXPath($doc);
+        $quoteArr = [];
 
         $quoteContainerResult = $xpath->query('//*[@id="content"]/dl');
+        echo "console.log('quoteContainerResult length: " . $quoteContainerResult->length . "');";
         if ($quoteContainerResult != null && $quoteContainerResult->length > 0) {
 
             $quotesContainer = $quoteContainerResult->item(0);
@@ -104,7 +103,6 @@
                 echo "console.log('Error: Mismatched quote and author count');";
                 exit;
             }
-            $quoteArr = [];
 
             for ($i = 0; $i < $quoteContentNodes->length; $i++) {
                 $quote = $quoteContentNodes->item($i)->nodeValue;
@@ -115,9 +113,9 @@
                 );
                 array_push($quoteArr, $quoteObj);
             }
-            echo "const quotes = " . json_encode($quoteArr) . ";";
-            echo "console.log(quotes);";
         }
+        echo "const quotes = " . json_encode($quoteArr) . ";";
+        echo "console.log(quotes);";
         // Example: Accessing data from the XML
         // echo $xml;
 
