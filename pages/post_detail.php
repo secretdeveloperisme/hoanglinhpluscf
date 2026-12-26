@@ -1,13 +1,81 @@
+<?php
+namespace Pages;
+
+use Api\Constants\PostStatus;
+use Api\Entities\Post;
+use Api\Dtos\JwtUser;
+use Api\Services\PostService;
+use Api\Utilities\CommonUtility;
+
+require_once __DIR__ . '/../api/constants/PostStatus.php';
+require_once __DIR__ . '/../api/utilities/CommonUtility.php';
+require_once __DIR__ . '/../api/entities/Post.php';
+require_once __DIR__ . '/../api/dtos/JwtUser.php';
+require_once __DIR__ . '/../api/services/PostService.php';
+
+$slug = isset($_GET['slug']) && is_string($_GET['slug']) ? trim($_GET['slug']) : '';
+$postId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$user = CommonUtility::getUserFromTokenCookie();
+$postService = PostService::getInstance();
+
+$post = $postService->getPostMetadata(
+    $postId !== false && $postId !== null ? $postId : null,
+    $slug !== '' ? $slug : null
+);
+
+
+if ($post === null) {
+    header("Location: /error_pages/404.html");
+    exit;
+}
+if (!isPublishedPost($post) && checkPostAccessPermission($post, $user) === false) {
+    header("Location: /error_pages/403.html");
+    exit;
+}
+
+$pageTitle = $post->title ?? '';
+$pageDescription = $post->description ?? '';
+$coverImage = $post->cover_image ?? '';
+
+function isPublishedPost(Post $post) {
+    return $post->post_status === PostStatus::PUBLISHED;
+}
+
+function checkPostAccessPermission(Post $post, ?JwtUser $user) {
+    if($user == null){
+        return false;
+    }
+    if($user->role === 'ADMIN') {
+        return true;
+    }
+    if($user->id === $post->author_id) {
+        return true;
+    }
+    if($post->post_status === PostStatus::PUBLISHED) {
+        return true;
+    }
+    return false;
+}
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <title>Post Detail</title>
-    <meta name="description" content="Post Description">
+    <title><?= CommonUtility::escapeSpecialCharacters($pageTitle) ?></title>
+    <meta name="description" content="<?= CommonUtility::escapeSpecialCharacters($pageDescription) ?>">
     <meta charset="UTF-8">
-    <meta property="og:title" content="Post Title">
-    <meta property="og:description" content="Post Description">
-    <meta property="og:image" content="Post Cover Image">
+    <meta property="og:title" content="<?= CommonUtility::escapeSpecialCharacters($pageTitle) ?>">
+    <meta property="og:description" content="<?= CommonUtility::escapeSpecialCharacters($pageDescription) ?>">
+    <?php if ($coverImage !== ''): ?>
+    <meta property="og:image" content="<?= CommonUtility::escapeSpecialCharacters($coverImage) ?>">
+    <?php endif; ?>
+    <meta name="twitter:card" content="<?= $coverImage !== '' ? 'summary_large_image' : 'summary' ?>">
+    <meta name="twitter:title" content="<?= CommonUtility::escapeSpecialCharacters($pageTitle) ?>">
+    <meta name="twitter:description" content="<?= CommonUtility::escapeSpecialCharacters($pageDescription) ?>">
+    <?php if ($coverImage !== ''): ?>
+    <meta name="twitter:image" content="<?= CommonUtility::escapeSpecialCharacters($coverImage) ?>">
+    <?php endif; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../assets/css/base.css">
     <link rel="stylesheet" href="../assets/css/posts.css">
@@ -50,9 +118,13 @@
     <div class="post-container">
         <div class="main-content">
             <img id="postCoverImage"
+                <?php if ($coverImage !== ''): ?>
+                src="<?= CommonUtility::escapeSpecialCharacters($coverImage) ?>"
+                <?php else: ?>
                 src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80"
+                <?php endif; ?>
                 alt="Cover" class="cover-image">
-            <div class="title" id="postTitle">This is post tile</div>
+            <div class="title" id="postTitle"><?= CommonUtility::escapeSpecialCharacters($pageTitle) ?></div>
             <div class="meta">Created at: <span id="postCreatedAt">June 15, 2025</span></div>
             <div class="meta">Updated at: <span id="postUpdatedAt">June 15, 2025</span></div>
             <div class="tags" id="tagsContainer">
@@ -61,10 +133,7 @@
                 <span class="tag">CSS</span>
                 <span class="tag">Tutorial</span>
             </div>
-            <div class="description" id="postDescription">
-                Description: This is a brief description of the post. It provides an overview of the content and purpose
-                of the post.
-            </div>
+            <div class="description" id="postDescription"><?= CommonUtility::escapeSpecialCharacters($pageDescription) ?></div>
             <div class="content" id="postContent"></div>
         </div>
         <aside class="toc">
@@ -76,6 +145,11 @@
     </div>
     <div class="top-link">
         <div class="btn-group-wrapper p-2 bg-white w-100">
+            <!-- edit button -->
+            <a href="../pages/edit_post.html?id=<?= $post->post_id ?? '' ?>" class="button primary-button hl-display-none" id="editPostButton">
+                <i class="fa fa-edit" aria-hidden="true"></i>
+                <span>Edit</span>
+            </a>
             <button class="button primary-button" onclick="window.scrollTo({top:0})">
                 <i class="fa fa-arrow-up" aria-hidden="true"></i>
             </button>

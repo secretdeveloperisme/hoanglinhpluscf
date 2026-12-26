@@ -16,7 +16,7 @@ export function initPostTable({
     {
       key: 'title', label: 'Title', type: 'text', sortable: true, width: "400px",
       formatter: (title, row) => {
-        return `<a class="text-underline" href="/pages/post_detail.html?id=${row.post_id}" target="_blank">${title}</a>`;
+        return `<a class="text-underline" href="/pages/post_detail.php?id=${row.post_id}" target="_blank">${title}</a>`;
       }
     },
     {

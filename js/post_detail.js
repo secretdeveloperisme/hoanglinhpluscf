@@ -1,6 +1,7 @@
 import { makeHttpRequest, makeElementSticky, timeFromNow, isEmptyString } from "./common.js"
-
+import { getLoggedInUserFromStorage} from './auth.js';
 import { quillOptionsWithoutToolBar } from "./editor_configurations.js"
+
 document.addEventListener('DOMContentLoaded', async () => {
   const postCoverImage = document.querySelector('#postCoverImage');
   const postTitle = document.querySelector('#postTitle');
@@ -79,6 +80,21 @@ function buildTOC(contentEl, tocContainer) {
   tocContainer.innerHTML = '';
   tocContainer.appendChild(stack[0]);
 }
+  async function enableEditButton(post) {
+    if (!post)
+      return;
+    let loggedInUser = await getLoggedInUserFromStorage();
+    if (!loggedInUser)
+      return;
+
+    if(loggedInUser.id !== post.author_id && loggedInUser.role !== 'admin')
+      return;
+
+    const editButton = document.querySelector('#editPostButton');
+    if (editButton) {
+      editButton.classList.remove('hl-display-none');
+    }
+  }
 
   const postId = getPostId();
   if (!postId) return;
@@ -92,15 +108,10 @@ function buildTOC(contentEl, tocContainer) {
     }
     if (postCoverImage && post.cover_image) {
       postCoverImage.src = post.cover_image;
+    }else{
+      postCoverImage.classList.add('hl-display-none');
     }
     if (postTitle) postTitle.textContent = post.title;
-    document.title = post.title;
-    document.querySelector('meta[name="description"]').setAttribute("content", post.description);
-    document.querySelector('meta[property="og:title"]').setAttribute("content", post.title);
-    document.querySelector('meta[property="og:description"]').setAttribute("content", post.description);
-    if (post.cover_image) {
-      document.querySelector('meta[property="og:image"]').setAttribute("content", post.cover_image);
-    }
     if (postCreatedAt) postCreatedAt.textContent = timeFromNow(post.created_at);
     if (postUpdatedAt) postUpdatedAt.textContent = timeFromNow(post.updated_at);
     if (tagsContainer && Array.isArray(post.tags)) {
@@ -130,6 +141,8 @@ function buildTOC(contentEl, tocContainer) {
     if (tocElement && postContent) {
       buildTOC(postContent, tocElement)
     }
+
+    await enableEditButton(post);
 
   } catch (err) {
     console.error(err);

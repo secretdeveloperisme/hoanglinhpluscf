@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return true;
   }
   const POST_API_URL = "/api/posts.php";
-  const POST_DETAIL_URL = "/pages/post_detail.html?id=";
+  const POST_DETAIL_URL = "/pages/post_detail.php?id=";
   const A_POST_URL = "/api/posts.php?id=";
   const defaultUploadIconUrl = "/assets/icons/upload.svg"
 
@@ -64,6 +64,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const readingTime = document.querySelector("#postReadingTime");
   const btnCreatePost = document.querySelector("#btnCreatePost");
   const btnSavePost = document.querySelector("#btnSavePost");
+  const btnPreviewPost = document.querySelector("#btnPreviewPost");
   const btnResetPost = document.querySelector("#btnResetPost");
   const btnReview = document.querySelector("#btnReview");
   const attachmentContainer = document.getElementById('attachmentContainer');
@@ -474,6 +475,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       event.preventDefault();
       if (draftTimeout) clearTimeout(draftTimeout);
       callUpdatePost(postId);
+    });
+  }
+  if (btnPreviewPost != undefined) {
+    btnPreviewPost.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.open("/pages/post_detail.php?id=" + postId, "_blank");
     });
   }
 

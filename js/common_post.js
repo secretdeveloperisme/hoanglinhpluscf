@@ -1,6 +1,6 @@
 import {makeHttpRequest, timeFromNow } from '../js/common.js';
 
-const POST_DETAIL_URL = '/pages/post_detail.html';
+const POST_DETAIL_URL = '/pages/post_detail.php';
 const POSTS_API_URL = '/api/posts.php';
 const POSTS_PAGES = "/pages/posts.html";
 const FALLBACK_IMAGE = 'https://dummyimage.com/600x400/10b981/fff&text=HLP';
