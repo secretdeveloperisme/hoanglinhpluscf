@@ -1,5 +1,6 @@
 <?php
-
+namespace Api\Application\Config;
+use RuntimeException;
 class ApplicationConfig
 {
     public int $defaultPageStart;
@@ -65,4 +66,40 @@ class ApplicationConfig
             $config->REFRESH_TOKEN_EXPIRY
         );
     }
+
+    public function getDefaultPageStart(): int
+    {
+        return $this->defaultPageStart;
+    }
+
+    public function getDefaultPageSize(): int
+    {
+        return $this->defaultPageSize;
+    }
+
+    public function getSearchPageSize(): int
+    {
+        return $this->searchPageSize;
+    }
+
+    public function getLogConfigPath(): string
+    {
+        return $this->logConfigPath;
+    }
+
+    public function getFileStoragePath(): string
+    {
+        return $this->fileStoragePath;
+    }
+
+    public function getAccessTokenExpiry(): int
+    {
+        return $this->ACCESS_TOKEN_EXPIRY;
+    }
+
+    public function getRefreshTokenExpiry(): int
+    {
+        return $this->REFRESH_TOKEN_EXPIRY;
+    }
 }
+

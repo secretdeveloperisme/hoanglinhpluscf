@@ -1,27 +1,40 @@
 <?php
 header('Content-Type: application/json');
-use Api\Constants\PostStatus;
 
-require_once __DIR__.'/constants/PostStatus.php';
-require_once __DIR__.'/utilities/PostUtility.php';
-require_once __DIR__.'/connect_db.php';
-require_once __DIR__.'/entities/Post.php';
-require_once __DIR__.'/entities/Tag.php';
-require_once __DIR__.'/entities/Attachment.php';
-require_once __DIR__.'/services/FileService.php';
-require_once __DIR__.'/services/PostService.php';
-require_once __DIR__.'/utilities/Logger.php';
-require_once __DIR__.'/utilities/FileUtility.php';
-require_once __DIR__.'/utilities/CommonUtility.php';
-require_once __DIR__.'/utilities/HttpUtility.php';
-require_once __DIR__.'/utilities/ConfigUtility.php';
-require_once __DIR__.'/utilities/JWTUtility.php';
+use Api\Constants\PostStatus;
+use Api\Dtos\JwtUser;
+use Api\Entities\Post;
+use Api\Utilities\CommonUtility;
+use Api\Utilities\ConfigUtility;
+use Api\Utilities\DatabaseClientManager;
+use Api\Utilities\FileUtility;
+use Api\Utilities\Logger;
+use Api\Utilities\PostUtility;
+use Api\Services\FileService;
+use Api\Services\PostService;
+use Api\Entities\Tag;
+use Api\Entities\Attachment;
+use Api\Utilities\HttpUtility;
+
+require_once __DIR__ . '/constants/PostStatus.php';
+require_once __DIR__ . '/entities/Post.php';
+require_once __DIR__ . '/utilities/CommonUtility.php';
+require_once __DIR__ . '/utilities/ConfigUtility.php';
+require_once __DIR__ . '/DatabaseClientManager.php';
+require_once __DIR__ . '/utilities/FileUtility.php';
+require_once __DIR__ . '/utilities/Logger.php';
+require_once __DIR__ . '/utilities/PostUtility.php';
+require_once __DIR__ . '/services/FileService.php';
+require_once __DIR__ . '/services/PostService.php';
+require_once __DIR__ . '/entities/Tag.php';
+require_once __DIR__ . '/entities/Attachment.php';
+require_once __DIR__ . '/utilities/HttpUtility.php';
 
 $logger = Logger::getInstance();
 $configUtility = ConfigUtility::getInstance();
 $applicationConfig = $configUtility->get();
 
-$connection = getMariaDBConnection();
+$connection = DatabaseClientManager::getMariaDBConnection();
 $method = $_SERVER['REQUEST_METHOD'];
 $action = isset($_GET['action'])?$_GET['action']:'default';
 $method_action = strtoupper($method.'_'.$action);
@@ -92,7 +105,7 @@ function isTagsChanged(mysqli $connection, int $post_id, array $new_tags) {
 }
 
 
-function checkUserAuthentication(?object $user, string $method_action) {
+function checkUserAuthentication(JwtUser $user, string $method_action) {
     if ($method_action === 'GET_DEFAULT') {
         return true;
     }
@@ -102,15 +115,15 @@ function checkUserAuthentication(?object $user, string $method_action) {
     return true;
 }
 
-function checkAdminPermission(object $user): bool {
+function checkAdminPermission(JwtUser $user): bool {
     return $user->role === 'ADMIN';
 }
 
-function checkOwnerPermission(object $user, Post $post): bool {
+function checkOwnerPermission(JwtUser $user, Post $post): bool {
     return $user->id === $post->author_id;
 }
 
-function checkPostPermission(?object $user, Post $post) {
+function checkPostPermission(JwtUser $user, Post $post) {
     if(checkAdminPermission($user)){
         return true;
     }
@@ -123,7 +136,7 @@ function checkPostPermission(?object $user, Post $post) {
 $user = CommonUtility::getUserFromTokenCookie();
 
 if(!checkUserAuthentication($user, $method_action)) {
-    respond_to_client(401, "Unauthenticated: Please login to access this resource");
+    HttpUtility::respond_to_client(401, "Unauthenticated: Please login to access this resource");
     exit;
 }
 
@@ -142,18 +155,18 @@ switch ($method_action) {
             }
 
             if (!$post) {
-                respond_to_client(404, "Post not found");
+                HttpUtility::respond_to_client(404, "Post not found");
                 exit;
             }
 
             if(!$is_admin && $post->post_status === PostStatus::DRAFT && ($user == null || $user->id !== $post->author_id)){
-                respond_to_client(403, "Forbidden: You don't have permission to access this resource");
+                HttpUtility::respond_to_client(403, "Forbidden: You don't have permission to access this resource");
                 exit;
             }
 
             $post->tags = getPostTags($connection, $post->post_id);
             $post->attachments = getPostAttachments($connection, $post->post_id);
-            respond_to_client(200, "Post fetched successfully", new Post($post));
+            HttpUtility::respond_to_client(200, "Post fetched successfully", new Post($post));
         } else {
             // Paging parameters
             $default_page_start = $applicationConfig->defaultPageStart;
@@ -167,7 +180,7 @@ switch ($method_action) {
             $get_all_for = isset($_GET['get_all_for'])?$_GET['get_all_for']:'default';
             if($get_all_for !== 'default'){
                 if($user == null){
-                    respond_to_client(401, "Unauthenticated: Please login to access this resource");
+                    HttpUtility::respond_to_client(401, "Unauthenticated: Please login to access this resource");
                     exit;
                 }
             }
@@ -179,7 +192,7 @@ switch ($method_action) {
 
                 case 'admin_manage':
                      if($user == null || $user->role !== 'ADMIN'){
-                        respond_to_client(403, "Forbidden: You don't have permission to access this resource");
+                        HttpUtility::respond_to_client(403, "Forbidden: You don't have permission to access this resource");
                         exit;
                     }
                     $where[] = "1=1";
@@ -256,7 +269,7 @@ switch ($method_action) {
             $count_result = $count_stmt->get_result();
             $total = $count_result->fetch_assoc()['total'];
 
-            respond_to_client(200, "Posts fetched successfully", [
+            HttpUtility::respond_to_client(200, "Posts fetched successfully", [
                 "posts" => $posts,
                 "paging" => [
                     "page" => $page,
@@ -271,7 +284,7 @@ switch ($method_action) {
         // Create a new post
         $data = json_decode(file_get_contents('php://input'), true);
         if (!isset($data['title'], $data['content'])) {
-            respond_to_client(400, "Missing required fields");
+            HttpUtility::respond_to_client(400, "Missing required fields");
             exit;
         }
         $title = $data['title'];
@@ -286,7 +299,7 @@ switch ($method_action) {
         try {
             $post_status = PostStatus::getStatusForNewPost($post_status_str);
         } catch (\InvalidArgumentException $ex) {
-            respond_to_client(422, "Invalid post status: $post_status_str");
+            HttpUtility::respond_to_client(422, "Invalid post status: $post_status_str");
             exit;
         }
 
@@ -328,7 +341,7 @@ switch ($method_action) {
             }
         }
         if (!empty($errors)) {
-            respond_to_client(422, "Validation errors", null, $errors);
+            HttpUtility::respond_to_client(422, "Validation errors", null, $errors);
             exit;
         }
 
@@ -345,7 +358,7 @@ switch ($method_action) {
                 $move_result = FileService::moveFilesToUpload($filenames);
                 if (!$move_result) {
                     $logger->error("Failed to move files: " . json_encode($filenames));
-                    respond_to_client(500, "Failed to move files from temp to upload directory");
+                    HttpUtility::respond_to_client(500, "Failed to move files from temp to upload directory");
                     exit;
                 }
 
@@ -363,7 +376,7 @@ switch ($method_action) {
             $move_result = FileService::moveFilesToUpload([$cover_image_filename]);
             if (!$move_result) {
                 $logger->error("Failed to move cover image: $cover_image_filename");
-                respond_to_client(500, "Failed to move cover image from temp to upload directory");
+                HttpUtility::respond_to_client(500, "Failed to move cover image from temp to upload directory");
                 exit;
             }
             $cover_image = PostUtility::replaceText($cover_image, FileUtility::$FILE_IS_TEMP_SEARCHING_TEXT, 'isTemp=false');
@@ -411,30 +424,30 @@ switch ($method_action) {
             $new_post = getPostById($connection, $post_id);
             if (!$new_post) {
                 $logger->error("Failed to retrieve newly created post with ID: $post_id");
-                respond_to_client(500, "Failed to retrieve newly created post");
+                HttpUtility::respond_to_client(500, "Failed to retrieve newly created post");
                 exit;
             }
-            respond_to_client(200, "Creates the post successfully", $new_post);
+            HttpUtility::respond_to_client(200, "Creates the post successfully", $new_post);
         } else {
             $logger->error("Failed to create post: " . $stmt->error);
-            respond_to_client(500, "Failed to create post");
+            HttpUtility::respond_to_client(500, "Failed to create post");
             exit;
         }
         break;
     case 'POST_UPDATE': // PUT METHOD
         // Update a post
         if (!isset($_GET['id'])) {
-            respond_to_client(400, "Missing post id");
+            HttpUtility::respond_to_client(400, "Missing post id");
             exit;
         }
         $post_id = intval($_GET['id']);
         $post = getPostById($connection, $post_id);
         if (!$post) {
-            respond_to_client(404, "Post not found");
+            HttpUtility::respond_to_client(404, "Post not found");
             exit;
         }
-        if (!checkOwnerPermission($user, $post)) {
-            respond_to_client(403, "You are not the owner of this post");
+        if (!checkPostPermission($user, $post)) {
+            HttpUtility::respond_to_client(403, "You are not the owner of this post");
             exit;
         }
         $orginal_post_map = $post->get_object();
@@ -477,13 +490,13 @@ switch ($method_action) {
         $is_tags_changed = isTagsChanged($connection, $post_id, $data['tags'] ?? []);
 
         if (empty($fields) && $has_attachments_change && $is_tags_changed) {
-            respond_to_client(400, "No fields to update");
+            HttpUtility::respond_to_client(400, "No fields to update");
             exit;
         }
         // Validate post fiedls before updating
         $errors = PostService::validatePostdata($data);
         if (!empty($errors)) {
-            respond_to_client(422, "Validation errors", null, $errors);
+            HttpUtility::respond_to_client(422, "Validation errors", null, $errors);
             exit;
         }
 
@@ -527,7 +540,7 @@ switch ($method_action) {
                 if (!$move_result) {
                     $connection->close();
                     $logger->error("Failed to move files: " . json_encode($filenames));
-                    respond_to_client(500, "Failed to move files from temp to upload directory");
+                    HttpUtility::respond_to_client(500, "Failed to move files from temp to upload directory");
                     exit;
                 }
 
@@ -545,7 +558,7 @@ switch ($method_action) {
             if (!$move_result) {
                 $connection->close();
                 $logger->error("Failed to move cover image: $cover_image_filename");
-                respond_to_client(500, "Failed to move cover image from temp to upload directory");
+                HttpUtility::respond_to_client(500, "Failed to move cover image from temp to upload directory");
                 exit;
             }
             $cover_image = PostUtility::replaceText($cover_image, FileUtility::$FILE_IS_TEMP_SEARCHING_TEXT, 'isTemp=false');
@@ -577,7 +590,7 @@ switch ($method_action) {
         $post_update_result = $stmt->execute();
         if (!$post_update_result || $stmt->affected_rows === 0) {
             $logger->error("Failed to update post with ID: $post_id. No rows affected.");
-            respond_to_client(500, "Failed to update post");
+            HttpUtility::respond_to_client(500, "Failed to update post");
             $connection->rollback();
             $connection->close();
             exit;
@@ -605,7 +618,7 @@ switch ($method_action) {
         }
         } catch (Exception $e) {
             $logger->error("Failed to update tags for post ID: $post_id. Error: " . $e->getMessage());
-            respond_to_client(500, "Failed to update tags");
+            HttpUtility::respond_to_client(500, "Failed to update tags");
             $connection->rollback();
             $connection->close();
             exit;
@@ -633,7 +646,7 @@ switch ($method_action) {
             }
         } catch (Exception $e) {
             $logger->error("Failed to update tags for post ID: $post_id. Error: " . $e->getMessage());
-            respond_to_client(500, "Failed to update tags");
+            HttpUtility::respond_to_client(500, "Failed to update tags");
             $connection->rollback();
             $connection->close();
             exit;
@@ -642,7 +655,7 @@ switch ($method_action) {
         $updated_post = getPostById($connection, $post_id);
         if (!$updated_post) {
             $logger->error("Failed to retrieve newly updated post with ID: $post_id");
-            respond_to_client(500, "Failed to retrieve newly updated post");
+            HttpUtility::respond_to_client(500, "Failed to retrieve newly updated post");
             $connection->rollback();
             $connection->close();
             exit;
@@ -650,18 +663,18 @@ switch ($method_action) {
         $connection->commit();
         $connection->close();
 
-        respond_to_client(200, "Post updated successfully", $updated_post);
+        HttpUtility::respond_to_client(200, "Post updated successfully", $updated_post);
         break;
     case 'POST_DELETE': // DELETE METHOD
         // Delete a post: soft delete by default, hard delete if isHard=true
         if (!isset($_GET['id'])) {
-            respond_to_client(400, "Missing post id");
+            HttpUtility::respond_to_client(400, "Missing post id");
             exit;
         }
         $post_id = intval($_GET['id']);
         $post = getPostById($connection, $post_id);
-        if (!checkOwnerPermission($user, $post)) {
-            respond_to_client(403, "You are not the owner of this post");
+        if (!checkPostPermission($user, $post)) {
+            HttpUtility::respond_to_client(403, "You are not the owner of this post");
             exit;
         }
         $is_hard = isset($_GET['isHard']) && ($_GET['isHard'] === 'true' || $_GET['isHard'] === '1');
@@ -686,23 +699,23 @@ switch ($method_action) {
                 $stmt3->execute();
 
                 $connection->commit();
-                respond_to_client(200, "Post hard deleted");
+                HttpUtility::respond_to_client(200, "Post hard deleted");
             } catch (Exception $e) {
                 $connection->rollback();
-                respond_to_client(500, "Failed to hard delete post");
+                HttpUtility::respond_to_client(500, "Failed to hard delete post");
             }
         } else {
             // Soft delete
             $stmt = $connection->prepare("UPDATE posts SET deleted_at = UTC_TIMESTAMP WHERE post_id = ? AND deleted_at IS NULL");
             $stmt->bind_param("i", $post_id);
             if ($stmt->execute()) {
-                respond_to_client(200, "Post soft deleted");
+                HttpUtility::respond_to_client(200, "Post soft deleted");
             } else {
-                respond_to_client(500, "Failed to delete post");
+                HttpUtility::respond_to_client(500, "Failed to delete post");
             }
         }
         break;
     default:
-        respond_to_client(405, "Method not allowed");
+        HttpUtility::respond_to_client(405, "Method not allowed");
         break;
 }

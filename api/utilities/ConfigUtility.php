@@ -1,4 +1,10 @@
 <?php
+namespace Api\Utilities;
+
+use Api\Utilities\EnvironmentUtil;
+use Api\Application\Config\ApplicationConfig;
+use Exception;
+use RuntimeException;
 
 require_once __DIR__ . '/EnvironmentUtil.php';
 require_once __DIR__ . '/../application/config/ApplicationConfig.php';

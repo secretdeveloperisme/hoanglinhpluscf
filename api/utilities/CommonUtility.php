@@ -1,6 +1,11 @@
 <?php
+namespace Api\Utilities;
+use Api\Utilities\JWTUtility;
+use Api\Dtos\JwtUser;
 
-require_once __DIR__ .'/JWTUtility.php';
+require_once __DIR__ . '/JWTUtility.php';
+require_once __DIR__ . '/../dtos/JwtUser.php';
+
 class CommonUtility
 {
      // check string is null or empty
@@ -45,9 +50,13 @@ class CommonUtility
     public static function getUserFromTokenCookie(): JwtUser|null {
         $user = null;
         if (isset($_COOKIE['access_token']) && !empty($_COOKIE['access_token'])) {
-            $user = JwtUtility::getInstance()->decode($_COOKIE['access_token']);
+            $user = JWTUtility::getInstance()->decode($_COOKIE['access_token']);
         }
         return $user;
+    }
+
+    public static function escapeSpecialCharacters(string $value): string {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 }
 ?>

@@ -1,7 +1,12 @@
 <?php
-require_once __DIR__ .'/../utilities/JWTUtility.php';
-require_once __DIR__ .'/../utilities/ConfigUtility.php';
-require_once __DIR__ .'/../dtos/JwtUser.php';
+namespace Api\Services;
+use Api\Utilities\JWTUtility;
+use Api\Dtos\JwtUser;
+use Api\Utilities\ConfigUtility;
+
+require_once __DIR__ . '/../utilities/JWTUtility.php';
+require_once __DIR__ . '/../dtos/JwtUser.php';
+require_once __DIR__ . '/../utilities/ConfigUtility.php';
 
 class AuthService
 {

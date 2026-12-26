@@ -1,5 +1,5 @@
 <?php
-
+namespace Api\Entities;
 class Quote {
     public $id;
     public $content;

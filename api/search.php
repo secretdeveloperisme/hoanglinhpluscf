@@ -1,16 +1,24 @@
 <?php
 header('Content-Type: application/json');
-require_once __DIR__.'/utilities/HttpUtility.php';
-require_once __DIR__.'/connect_db.php';
-require_once __DIR__.'/entities/Post.php';
-require_once __DIR__.'/entities/Tag.php';
-require_once __DIR__.'/utilities/ConfigUtility.php';
-require_once __DIR__.'/utilities/Logger.php';
+
+use Api\Entities\Post;
+use Api\Entities\Tag;
+use Api\Utilities\ConfigUtility;
+use Api\Utilities\Logger;
+use Api\Utilities\HttpUtility;
+use Api\Utilities\DatabaseClientManager;
+
+require_once __DIR__ . '/entities/Post.php';
+require_once __DIR__ . '/entities/Tag.php';
+require_once __DIR__ . '/utilities/ConfigUtility.php';
+require_once __DIR__ . '/utilities/Logger.php';
+require_once __DIR__ . '/utilities/HttpUtility.php';
+require_once __DIR__ . '/DatabaseClientManager.php';
 
 $configUtility = ConfigUtility::getInstance();
 $applicationConfig = $configUtility->get();
 $logger = Logger::getInstance();
-$connection = getMariaDBConnection();
+$connection = DatabaseClientManager::getMariaDBConnection();
 
 
 $searchPageSize = $applicationConfig->searchPageSize;
@@ -18,7 +26,7 @@ $type = isset($_GET['type']) ? strtolower($_GET['type']) : 'post';
 $query = isset($_GET['q']) ? trim($_GET['q']) : '';
 
 if (empty($query)) {
-    respond_to_client(400, "Missing search query");
+    HttpUtility::respond_to_client(400, "Missing search query");
     exit;
 }
 
@@ -38,7 +46,7 @@ switch ($type) {
         foreach ($posts as $post) {
             $cleanPosts[] = $post->get_object_without_null_property(ignore_null:true);
         }
-        respond_to_client(200, "Posts fetched successfully", $cleanPosts);
+        HttpUtility::respond_to_client(200, "Posts fetched successfully", $cleanPosts);
         break;
 
     case 'tag':
@@ -53,11 +61,11 @@ switch ($type) {
         while ($row = $result->fetch_assoc()) {
             $tags[] = new Tag($row);
         }
-        respond_to_client(200, "Tags fetched successfully", $tags);
+        HttpUtility::respond_to_client(200, "Tags fetched successfully", $tags);
         break;
 
     default:
-        respond_to_client(400, "Invalid search type");
+        HttpUtility::respond_to_client(400, "Invalid search type");
         break;
 }
 ?>

@@ -1,27 +1,34 @@
 <?php
+namespace Api\Services;
+
+use Api\Utilities\ConfigUtility;
+use Api\Application\Config\ApplicationConfig;
+use Api\Utilities\Logger;
+use Exception;
 
 require_once __DIR__ . "/../utilities/Logger.php";
+require_once __DIR__ . "/../utilities/CommonUtility.php";
+require_once __DIR__ . "/../application/config/ApplicationConfig.php";
 
 
-$uploadDir = __DIR__ . "/../../storage/uploads/";
-$tempDir = __DIR__ . "/../../storage/temp/";
-
-FileService::init($uploadDir, $tempDir);
+$config = ConfigUtility::getInstance();
+$applicationConfig = $config->get();
+FileService::init($applicationConfig->getFileStoragePath() . "/uploads", $applicationConfig->getFileStoragePath() . "/temp");
 
 class FileService
 {
-    private static $uploadDir;
-    private static $tempDir;
-    static $logger;
+    private static string $uploadDir;
+    private static string $tempDir;
+    static Logger $logger;
 
-    public static function init($uploadDir, $tempDir)
+    public static function init(string $uploadDir, string $tempDir)
     {
         self::$uploadDir = $uploadDir;
         self::$tempDir = $tempDir;
 
     }
 
-    public static function getFile($filename, $isTemp)
+    public static function getFile(string $filename,bool $isTemp)
     {
         $dir = $isTemp ? self::$tempDir : self::$uploadDir;
         $filePath = $dir . $filename;
@@ -43,7 +50,7 @@ class FileService
     }
 
 
-    public static function moveFilesToUpload($filenames): bool
+    public static function moveFilesToUpload(array $filenames): bool
     {
         try{
             foreach ($filenames as $filename) {

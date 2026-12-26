@@ -1,9 +1,14 @@
 <?php
-require_once __DIR__.'/connect_db.php';
-require_once __DIR__.'/utilities/HttpUtility.php';
-require_once __DIR__.'/services/AuthService.php';
-require_once __DIR__.'/services/UserService.php';
-require_once __DIR__.'/dtos/User.php';
+use Api\Services\UserService;
+use Api\Services\AuthService;
+use Api\Dtos\UserDTO;
+use Api\Utilities\HttpUtility;
+
+require_once __DIR__ . '/services/UserService.php';
+require_once __DIR__ . '/services/AuthService.php';
+require_once __DIR__ . '/dtos/User.php';
+require_once __DIR__ . '/utilities/HttpUtility.php';
+
 session_start();
 
 header("Content-Type: application/json");
@@ -47,7 +52,7 @@ switch ($method_action) {
                 'avatar_path' => $user->avatar_path
             ]);
 
-            respond_to_client(200, message: "Login successful", data: [
+            HttpUtility::respond_to_client(200, message: "Login successful", data: [
                 "message" => "Login successful",
                 "access_token" => $accessToken,
                 "refresh_token" => $refreshToken,
@@ -57,7 +62,7 @@ switch ($method_action) {
             ]);
             exit;
         } else {
-            respond_to_client(401, message: "Invalid credentials");
+            HttpUtility::respond_to_client(401, message: "Invalid credentials");
             exit;
         }
         break;
@@ -74,18 +79,18 @@ switch ($method_action) {
                 'avatar_path' => $user->avatar_path
             ]);
             if ($jwtUser !== false && isset($jwtUser->id) && isset($jwtUser->role)) {
-                respond_to_client(200, "Authentication successful", data: [
+                HttpUtility::respond_to_client(200, "Authentication successful", data: [
                     "user_id" => $jwtUser->id,
                     "role" => $jwtUser->role,
                     "user_info" => $userInfo
                 ]);
                 exit;
             } else {
-                respond_to_client(401, message: "Invalid or expired access token");
+                HttpUtility::respond_to_client(401, message: "Invalid or expired access token");
                 exit;
             }
         } else {
-            respond_to_client(401, message: "No access token found");
+            HttpUtility::respond_to_client(401, message: "No access token found");
             exit;
         }
         break;
@@ -103,27 +108,27 @@ switch ($method_action) {
                     'role' => $validJWTUser->role
                 ]);
                 setcookie("access_token", $newAccessToken, time() + $authService->getAccessTokenExpiry(), "/", "", false, true);
-                respond_to_client(200, "Authentication successful", [
+                HttpUtility::respond_to_client(200, "Authentication successful", [
                     "message" => "Access token refreshed",
                     "access_token" => $newAccessToken
                 ]);
             } else {
-                respond_to_client(401, message: "Invalid or expired refresh token");
+                HttpUtility::respond_to_client(401, message: "Invalid or expired refresh token");
                 exit;
             }
         } else {
-            respond_to_client(401, message: "No refresh token found");
+            HttpUtility::respond_to_client(401, message: "No refresh token found");
         }
         break;
     case 'POST_DELETE':
         // Logout function
         session_unset();
         session_destroy();
-        respond_to_client(200, "Logout successful");
+        HttpUtility::respond_to_client(200, "Logout successful");
         break;
 
     default:
-        respond_to_client(405, message: "Method not allowed");
+        HttpUtility::respond_to_client(405, message: "Method not allowed");
         break;
 }
 

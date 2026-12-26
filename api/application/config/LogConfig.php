@@ -1,5 +1,6 @@
 <?php
-
+namespace Api\Application\Config;
+use RuntimeException;
 class LogConfig
 {
     public string $logDirPath;

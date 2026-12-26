@@ -1,15 +1,25 @@
 <?php
 header("Content-Type: application/json");
-require_once __DIR__.'/connect_db.php';
-require_once __DIR__.'/entities/User.php';
-require_once __DIR__.'/utilities/HttpUtility.php';
-require_once __DIR__.'/utilities/ConfigUtility.php';
-require_once __DIR__.'/utilities/CommonUtility.php';
-require_once __DIR__.'/utilities/PostUtility.php';
-require_once __DIR__.'/utilities/FileUtility.php';
-require_once __DIR__.'/services/FileService.php';
 
-$connection = getMariaDBConnection();
+use Api\Utilities\CommonUtility;
+use Api\Entities\User;
+use Api\Utilities\ConfigUtility;
+use Api\Utilities\PostUtility;
+use Api\Utilities\FileUtility;
+use Api\Services\FileService;
+use Api\Utilities\HttpUtility;
+use Api\Utilities\DatabaseClientManager;
+
+require_once __DIR__ . '/utilities/CommonUtility.php';
+require_once __DIR__ . '/entities/User.php';
+require_once __DIR__ . '/utilities/ConfigUtility.php';
+require_once __DIR__ . '/utilities/PostUtility.php';
+require_once __DIR__ . '/utilities/FileUtility.php';
+require_once __DIR__ . '/services/FileService.php';
+require_once __DIR__ . '/utilities/HttpUtility.php';
+require_once __DIR__ . '/DatabaseClientManager.php';
+
+$connection = DatabaseClientManager::getMariaDBConnection();
 $configUtility = ConfigUtility::getInstance();
 $applicationConfig = $configUtility->get();
 
@@ -39,7 +49,7 @@ switch ($method_action) {
             // Get a single user by ID
             $id = intval($_GET['id']);
             if (!checkUserOwnerPermission($user, $id)) {
-                respond_to_client(403, "Forbidden: You do not have permission to access this user");
+                HttpUtility::respond_to_client(403, "Forbidden: You do not have permission to access this user");
                 exit;
             }
             $stmt = $connection->prepare("SELECT id, username, role, email, avatar_path FROM users WHERE id = ?");
@@ -47,15 +57,15 @@ switch ($method_action) {
             $stmt->execute();
             $result = $stmt->get_result();
             if ($result->num_rows == 0) {
-                respond_to_client(404, "User not found");
+                HttpUtility::respond_to_client(404, "User not found");
                 exit;
             }
             $user = new User($result->fetch_assoc());
-            respond_to_client(200, "User fetched successfully", $user);
+            HttpUtility::respond_to_client(200, "User fetched successfully", $user);
         } else {
             // Get all users with pagination
             if (!isAdmin($user)) {
-                respond_to_client(403, "Forbidden: You do not have permission to access this resource");
+                HttpUtility::respond_to_client(403, "Forbidden: You do not have permission to access this resource");
                 exit;
             }
             $default_page_start = $applicationConfig->defaultPageStart;
@@ -75,7 +85,7 @@ switch ($method_action) {
             while ($row = $result->fetch_assoc()) {
                 $users[] = new User($row);
             }
-            respond_to_client(200, "Users fetched successfully", [
+            HttpUtility::respond_to_client(200, "Users fetched successfully", [
                 "users" => $users,
                 "paging" => [
                     "page" => $page,
@@ -98,7 +108,7 @@ switch ($method_action) {
             $avatarFilename = FileUtility::extractFileNameFromUrl($temporaryAvatarPath);
             $move_result = FileService::moveFilesToUpload([$avatarFilename]);
             if (!$move_result) {
-                respond_to_client(500, "Failed to move avatar file");
+                HttpUtility::respond_to_client(500, "Failed to move avatar file");
                 exit;
             }
             $user->avatar_path = PostUtility::replaceText($user->avatar_path, FileUtility::$FILE_IS_TEMP_SEARCHING_TEXT, 'isTemp=false');;
@@ -106,9 +116,9 @@ switch ($method_action) {
         $stmt = $connection->prepare("INSERT INTO users (username, email, password, avatar_path) VALUES (?, ?, ?, ?)");
         $stmt->bind_param("ssss", $user->username, $user->email, $hashedPassword, $user->avatar_path);
         if ($stmt->execute()) {
-            respond_to_client(201, "User created successfully", ["id" => $connection->insert_id]);
+            HttpUtility::respond_to_client(201, "User created successfully", ["id" => $connection->insert_id]);
         } else {
-            respond_to_client(500, "Failed to create user");
+            HttpUtility::respond_to_client(500, "Failed to create user");
         }
         break;
 
@@ -116,7 +126,7 @@ switch ($method_action) {
         if (isset($_GET['id'])) {
             $id = intval($_GET['id']);
             if (!checkUserOwnerPermission($user, $id)) {
-                respond_to_client(403, "Forbidden: You do not have permission to update this user");
+                HttpUtility::respond_to_client(403, "Forbidden: You do not have permission to update this user");
                 exit;
             }
             $userInput = User::fromJson(file_get_contents("php://input"));
@@ -140,7 +150,7 @@ switch ($method_action) {
                     $avatarFilename = FileUtility::extractFileNameFromUrl($avatarPath);
                     $move_result = FileService::moveFilesToUpload([$avatarFilename]);
                     if (!$move_result) {
-                        respond_to_client(500, "Failed to move avatar file");
+                        HttpUtility::respond_to_client(500, "Failed to move avatar file");
                         exit;
                     }
                     $avatarPath = PostUtility::replaceText($avatarPath, FileUtility::$FILE_IS_TEMP_SEARCHING_TEXT, 'isTemp=false');
@@ -152,7 +162,7 @@ switch ($method_action) {
                 $types .= 's';
             }
             if (empty($fields)) {
-                respond_to_client(400, "No fields to update");
+                HttpUtility::respond_to_client(400, "No fields to update");
                 exit;
             }
             $params[] = $id;
@@ -161,12 +171,12 @@ switch ($method_action) {
             $stmt = $connection->prepare($sql);
             $stmt->bind_param($types, ...$params);
             if ($stmt->execute()) {
-                respond_to_client(200, "User updated successfully");
+                HttpUtility::respond_to_client(200, "User updated successfully");
             } else {
-                respond_to_client(500, "Failed to update user");
+                HttpUtility::respond_to_client(500, "Failed to update user");
             }
         } else {
-            respond_to_client(400, "User ID is required");
+            HttpUtility::respond_to_client(400, "User ID is required");
         }
         break;
 
@@ -175,23 +185,23 @@ switch ($method_action) {
         if (isset($_GET['id'])) {
             $id = intval($_GET['id']);
             if (!checkUserOwnerPermission($user, $id)) {
-                respond_to_client(403, "Forbidden: You do not have permission to delete this user");
+                HttpUtility::respond_to_client(403, "Forbidden: You do not have permission to delete this user");
                 exit;
             }
             $stmt = $connection->prepare("DELETE FROM users WHERE id = ?");
             $stmt->bind_param("i", $id);
             if ($stmt->execute()) {
-                respond_to_client(200, "User deleted successfully");
+                HttpUtility::respond_to_client(200, "User deleted successfully");
             } else {
-                respond_to_client(500, "Failed to delete user");
+                HttpUtility::respond_to_client(500, "Failed to delete user");
             }
         } else {
-            respond_to_client(400, "User ID is required");
+            HttpUtility::respond_to_client(400, "User ID is required");
         }
         break;
 
     default:
-        respond_to_client(405, "Method not allowed");
+        HttpUtility::respond_to_client(405, "Method not allowed");
         break;
 }
 

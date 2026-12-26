@@ -1,7 +1,12 @@
 <?php
+namespace Api\Utilities;
+use RuntimeException;
+use Api\Application\Config\LogConfig;
+use Api\Utilities\ConfigUtility;
 
-require_once __DIR__ . '/../application/config/LogConfig.php';
 require_once __DIR__ . '/ConfigUtility.php';
+require_once __DIR__ . '/../application/config/LogConfig.php';
+
 class Logger
 {
     private static ConfigUtility $configUtility;

@@ -1,5 +1,6 @@
 <?php
-// Entity class for the 'attachments' table
+namespace Api\Entities;
+
 class Attachment {
     public $attachment_id;
     public $post_id;

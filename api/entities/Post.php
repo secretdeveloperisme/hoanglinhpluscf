@@ -1,7 +1,11 @@
 <?php
 // Entity class for the 'posts' table
-
+namespace Api\Entities;
+use DateTime;
+use DateTimeZone;
 use Api\Constants\PostStatus;
+
+require_once __DIR__ . '/../constants/PostStatus.php';
 
 class Post {
     public static array $SELECT_COLUMNS;

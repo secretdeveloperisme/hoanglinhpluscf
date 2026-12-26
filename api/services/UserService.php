@@ -1,14 +1,17 @@
 <?php
-require_once __DIR__ . '/../connect_db.php';
-require_once __DIR__ . '/../entities/User.php';
+namespace Api\Services;
+use Api\Entities\User;
+use Api\Utilities\DatabaseClientManager;
 
+require_once __DIR__ . '/../entities/User.php';
+require_once __DIR__ . '/../DatabaseClientManager.php';
 
 class UserService {
 	private static $instance = null;
 	private $conn;
 
 	private function __construct() {
-		$this->conn = getMariaDBConnection();
+		$this->conn = DatabaseClientManager::getMariaDBConnection();
 	}
 
 	public static function getInstance() {

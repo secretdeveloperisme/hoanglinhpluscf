@@ -1,5 +1,6 @@
 <?php
 // Entity class for the 'tags' table
+namespace Api\Entities;
 class Tag {
     public $tag_id;
     public $name;

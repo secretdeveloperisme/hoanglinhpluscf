@@ -1,10 +1,14 @@
 <?php
 header("Content-Type: application/json");
-require_once __DIR__."/connect_db.php";
-require_once __DIR__."/entities/Quote.php";
-require_once __DIR__."/utilities/HttpUtility.php";
+use Api\Entities\Quote;
+use Api\Utilities\HttpUtility;
+use Api\Utilities\DatabaseClientManager;
 
-$connection = getMariaDBConnection();
+require_once __DIR__ . '/entities/Quote.php';
+require_once __DIR__ . '/utilities/HttpUtility.php';
+require_once __DIR__ . '/DatabaseClientManager.php';
+
+$connection = DatabaseClientManager::getMariaDBConnection();
 $method = $_SERVER['REQUEST_METHOD'];
 $action = isset($_GET['action']) ? $_GET['action'] : 'default';
 $method_action = strtoupper($method . '_' . $action);
@@ -19,20 +23,20 @@ switch ($method_action) {
             $stmt->execute();
             $result = $stmt->get_result();
             if ($result->num_rows == 0) {
-                respond_to_client(404, "Quote not found");
+                HttpUtility::respond_to_client(404, "Quote not found");
                 exit;
             }
             $quote = new Quote($result->fetch_assoc());
-            respond_to_client(200, "Quote fetched successfully", $quote);
+            HttpUtility::respond_to_client(200, "Quote fetched successfully", $quote);
         }  else if(isset($_GET['type']) && $_GET['type'] === 'random') {
             // Get a random quote
             $result = $connection->query("SELECT id, content, author, created_at FROM quotes ORDER BY RAND() LIMIT 1");
             if ($result->num_rows == 0) {
-                respond_to_client(404, "No quotes found");
+                HttpUtility::respond_to_client(404, "No quotes found");
                 exit;
             }
             $quote = new Quote($result->fetch_assoc());
-            respond_to_client(200, "Quote fetched successfully", $quote);
+            HttpUtility::respond_to_client(200, "Quote fetched successfully", $quote);
         }
         else {
             // Get all quotes with pagination
@@ -53,7 +57,7 @@ switch ($method_action) {
             while ($row = $result->fetch_assoc()) {
                 $quotes[] = new Quote($row);
             }
-            respond_to_client(200, "Quotes fetched successfully", [
+            HttpUtility::respond_to_client(200, "Quotes fetched successfully", [
                 "quotes" => $quotes,
                 "paging" => [
                     "page" => $page,
@@ -72,12 +76,12 @@ switch ($method_action) {
             $stmt = $connection->prepare("INSERT INTO quotes (content, author) VALUES (?, ?)");
             $stmt->bind_param("ss", $data['content'], $data['author']);
             if ($stmt->execute()) {
-                respond_to_client(201, "Quote added successfully", ["id" => $connection->insert_id]);
+                HttpUtility::respond_to_client(201, "Quote added successfully", ["id" => $connection->insert_id]);
             } else {
-                respond_to_client(500, "Failed to add quote");
+                HttpUtility::respond_to_client(500, "Failed to add quote");
             }
         } else {
-            respond_to_client(400, "Invalid input");
+            HttpUtility::respond_to_client(400, "Invalid input");
         }
         break;
 
@@ -89,12 +93,12 @@ switch ($method_action) {
             $stmt = $connection->prepare("UPDATE quotes SET content = ?, author = ? WHERE id = ?");
             $stmt->bind_param("ssi", $data['content'], $data['author'], $id);
             if ($stmt->execute()) {
-                respond_to_client(200, "Quote updated successfully");
+                HttpUtility::respond_to_client(200, "Quote updated successfully");
             } else {
-                respond_to_client(500, "Failed to update quote");
+                HttpUtility::respond_to_client(500, "Failed to update quote");
             }
         } else {
-            respond_to_client(400, "Quote ID is required");
+            HttpUtility::respond_to_client(400, "Quote ID is required");
         }
         break;
 
@@ -105,17 +109,17 @@ switch ($method_action) {
             $stmt = $connection->prepare("DELETE FROM quotes WHERE id = ?");
             $stmt->bind_param("i", $id);
             if ($stmt->execute()) {
-                respond_to_client(200, "Quote deleted successfully");
+                HttpUtility::respond_to_client(200, "Quote deleted successfully");
             } else {
-                respond_to_client(500, "Failed to delete quote");
+                HttpUtility::respond_to_client(500, "Failed to delete quote");
             }
         } else {
-            respond_to_client(400, "Quote ID is required");
+            HttpUtility::respond_to_client(400, "Quote ID is required");
         }
         break;
 
     default:
-        respond_to_client(405, "Method not allowed");
+        HttpUtility::respond_to_client(405, "Method not allowed");
         break;
 }
 

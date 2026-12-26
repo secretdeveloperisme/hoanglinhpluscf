@@ -1,8 +1,11 @@
 <?php
+namespace Api\Utilities;
+use Api\Utilities\EnvironmentUtil;
+use Api\Dtos\JwtUser;
+use RuntimeException;
 
 require_once __DIR__ . '/EnvironmentUtil.php';
-
-require_once __DIR__.'/../dtos/JwtUser.php';
+require_once __DIR__ . '/../dtos/JwtUser.php';
 
 
 class JWTUtility

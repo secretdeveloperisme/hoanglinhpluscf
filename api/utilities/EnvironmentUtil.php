@@ -1,5 +1,6 @@
 <?php
-
+namespace Api\Utilities;
+use RuntimeException;
 class EnvironmentUtil
 {
 	private static bool $loaded = false;

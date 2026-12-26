@@ -1,10 +1,57 @@
 <?php
+namespace Api\Services;
 
-require_once __DIR__ . "/../utilities/Logger.php";
-require_once __DIR__ . "/../entities/Post.php";
+use Api\Entities\Post;
+use Api\Utilities\DatabaseClientManager;
+use Api\Utilities\Logger;
+use mysqli;
+
+require_once __DIR__ . '/../entities/Post.php';
+require_once __DIR__ . '/../DatabaseClientManager.php';
+require_once __DIR__ . '/../utilities/Logger.php';
+
 class PostService
 {
-    public static $logger;
+    public static Logger $logger;
+    private static ?PostService $instance = null;
+    private mysqli $connection;
+
+    public static function getInstance(): PostService
+    {
+        if (self::$instance === null) {
+            self::$instance = new PostService();
+        }
+        return self::$instance;
+    }
+
+    public function __construct()
+    {
+        $this->connection = DatabaseClientManager::getMariaDBConnection();
+    }
+
+    public function getPostMetadata(?int $postId, ?string $slug): ?Post
+    {
+        if ($slug !== null && trim($slug) !== '') {
+            $query = "SELECT post_id, title, post_status, description, cover_image, author_id FROM posts WHERE slug = ? AND deleted_at IS NULL LIMIT 1";
+            $value = trim($slug);
+            $valueType = 's';
+        } elseif ($postId !== null && $postId > 0) {
+            $query = "SELECT post_id, title, post_status, description, cover_image, author_id FROM posts WHERE post_id = ? AND deleted_at IS NULL LIMIT 1";
+            $value = $postId;
+            $valueType = 'i';
+        } else {
+            return null;
+        }
+
+        $statement = $this->connection->prepare($query);
+        $statement->bind_param($valueType, $value);
+        $statement->execute();
+        $postData = $statement->get_result()->fetch_assoc();
+        $statement->close();
+
+        return $postData === null ? null : new Post($postData);
+    }
+
     public static function validatePostdata($data){
         $errors = [];
         if (isset($data['title']) && (empty($data['title']) || strlen($data['title']) > 255)) {
