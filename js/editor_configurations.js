@@ -157,7 +157,8 @@ function imageHandler() {
   input.addEventListener('change', function (event) {
     let image = input.files[0];
     callUploadFile(image, 'POST', UPLOAD_FILE_API_URL, true, (res) => {
-      let imagePath = res.filePath;
+      let fileData = res.data
+      let imagePath = fileData.filePath;
       quill.insertEmbed(
         quill.getSelection().index,
         'image',
@@ -171,7 +172,7 @@ function imageHandler() {
       addResizeHandleToImages();
 
       if(quillOptions.customEvents.doAfterInsertImage !== null){
-        quillOptions.customEvents.doAfterInsertImage(res.filename, res.fileType, res.filePath);
+        quillOptions.customEvents.doAfterInsertImage(fileData.filename, fileData.fileType, fileData.filePath);
       }
     }, err => {
       console.error('Image upload failed:', err);
