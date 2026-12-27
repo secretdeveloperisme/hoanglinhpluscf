@@ -88,10 +88,13 @@ function checkPostAccessPermission(Post $post, ?JwtUser $user) {
         rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/quill.snow.css">
     <link href="../assets/libs/quill-table-better.css" rel="stylesheet" />
+    <link href="../assets/libs/quill-mermaid-style.css" rel="stylesheet" />
     <script type="module" src="../js/common.js"></script>
     <script src="../assets/libs/highlight_11-11-1.min.js"></script>
     <script src="../assets/libs/quill.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
     <script src="../assets/libs/quill-table-better.js"></script>
+    <script src="../assets/libs/quill-mermaid-module.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/js/all.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/interactjs@1.10.27/dist/interact.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.css" integrity="sha384-DLNWBifkkOES5azVMtIZ7RYukF2HBwDMBcPyDl6VnXTdJKlv5aO1s6mnOLE0QUyP" crossorigin="anonymous">

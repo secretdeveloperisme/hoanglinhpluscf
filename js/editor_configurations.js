@@ -36,6 +36,7 @@ Quill.register(CustomImage, true);
 Quill.register({
     'modules/table-better': QuillTableBetter
 }, true);
+Quill.register("modules/mermaid", QuillMermaidModule.MermaidModule);
 
 // Quill toolbar options
 
@@ -77,6 +78,20 @@ let quillOptionsWithoutToolBar = {
       language: 'en_US',
       menus: ['column', 'row', 'merge', 'table', 'cell', 'wrap', 'copy', 'delete'],
       toolbarTable: true
+    },
+    mermaid: {
+      mermaidConfig: {
+        theme: 'default',
+        securityLevel: 'strict',
+      },
+      defaultMode: 'preview',
+      zoom: {
+        min: 0.25,
+        max: 4,
+        step: 0.25,
+      },
+      templates: {
+      },
     },
     keyboard: {
       bindings: QuillTableBetter.keyboardBindings
