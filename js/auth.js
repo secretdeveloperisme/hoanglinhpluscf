@@ -169,4 +169,4 @@ async function getLoggedInUserFromStorage(){
   return null;
 }
 
-export { verifyUserAccess, verifyAdminAccess, login, getTokenExpiry, storeTokenExpiry, getStoredTokenExpiry, scheduleRefreshToken, saveLoggedInUser, getLoggedInUserFromStorage };
+export { verifyUserAccess, verifyAdminAccess, login, getTokenExpiry, storeTokenExpiry, getStoredTokenExpiry, scheduleRefreshToken, saveLoggedInUser, getLoggedInUserFromStorage, USER_ROLE };

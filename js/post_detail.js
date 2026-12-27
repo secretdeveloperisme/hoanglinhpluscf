@@ -1,5 +1,5 @@
 import { makeHttpRequest, makeElementSticky, timeFromNow, isEmptyString } from "./common.js"
-import { getLoggedInUserFromStorage} from './auth.js';
+import { getLoggedInUserFromStorage, USER_ROLE} from './auth.js';
 import { quillOptionsWithoutToolBar } from "./editor_configurations.js"
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -87,7 +87,7 @@ function buildTOC(contentEl, tocContainer) {
     if (!loggedInUser)
       return;
 
-    if(loggedInUser.id !== post.author_id && loggedInUser.role !== 'admin')
+    if(loggedInUser.id !== post.author_id && !USER_ROLE.isAdmin(loggedInUser.role))
       return;
 
     const editButton = document.querySelector('#editPostButton');
