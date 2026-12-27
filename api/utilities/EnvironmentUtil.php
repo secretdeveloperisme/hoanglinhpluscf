@@ -5,6 +5,7 @@ class EnvironmentUtil
 {
 	private static bool $loaded = false;
 	private static string $environmentPath = __DIR__ . '/../../.env';
+	private static array $values = [];
 
 	public static function load($filePath = null)
 	{
@@ -15,6 +16,18 @@ class EnvironmentUtil
 		$filePath = $filePath ?? self::$environmentPath;
 		if (!is_file($filePath)) {
 			throw new RuntimeException("Environment file not found: " . $filePath);
+		}
+
+		foreach ($_ENV as $key => $value) {
+			if (is_string($key) && (is_string($value) || is_numeric($value))) {
+				self::$values[$key] = (string) $value;
+			}
+		}
+
+		foreach ($_SERVER as $key => $value) {
+			if (is_string($key) && (is_string($value) || is_numeric($value))) {
+				self::$values[$key] = (string) $value;
+			}
 		}
 
 		$lines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -40,9 +53,9 @@ class EnvironmentUtil
 				$value = substr($value, 1, -1);
 			}
 
-			if (getenv($key) === false && !array_key_exists($key, $_ENV)) {
+			if (!array_key_exists($key, self::$values)) {
+				self::$values[$key] = $value;
 				$_ENV[$key] = $value;
-				putenv($key . '=' . $value);
 			}
 		}
 
@@ -52,12 +65,6 @@ class EnvironmentUtil
 	public static function get(string $key, $default = null)
 	{
 		self::load();
-
-		$value = getenv($key);
-		if ($value !== false) {
-			return $value;
-		}
-
-		return array_key_exists($key, $_ENV) ? $_ENV[$key] : $default;
+		return array_key_exists($key, self::$values) ? self::$values[$key] : $default;
 	}
 }
