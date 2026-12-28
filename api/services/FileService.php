@@ -13,7 +13,7 @@ require_once __DIR__ . "/../application/config/ApplicationConfig.php";
 
 $config = ConfigUtility::getInstance();
 $applicationConfig = $config->get();
-FileService::init($applicationConfig->getFileStoragePath() . "/uploads", $applicationConfig->getFileStoragePath() . "/temp");
+FileService::init($applicationConfig->getFileStoragePath() . "/uploads/", $applicationConfig->getFileStoragePath() . "/temp/");
 
 class FileService
 {
